@@ -1,10 +1,15 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
-const databaseUrl = process.env.DATABASE_URL;
+// DATABASE_URL is required for database-backed features. A local placeholder
+// keeps Next.js build-time route analysis from failing when it is not configured.
+const databaseUrl =
+  process.env.DATABASE_URL ?? "postgres://localhost:5432/mundo_ai_toolbox";
 
-if (!databaseUrl) {
-  throw new Error("DATABASE_URL is required");
+if (!process.env.DATABASE_URL) {
+  console.warn(
+    "DATABASE_URL is not configured; database-backed features will be unavailable."
+  );
 }
 
 const globalForDb = globalThis as typeof globalThis & {
