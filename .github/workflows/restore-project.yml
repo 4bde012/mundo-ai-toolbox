@@ -1,0 +1,40 @@
+name: Restore project structure
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/restore-project.yml"
+      - "mundo-ai-toolbox-development.zip"
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore Next.js source tree from the development archive
+        run: |
+          if [ -f src/app/page.tsx ]; then
+            echo "Source tree already restored."
+            exit 0
+          fi
+          mkdir -p /tmp/mundo-source
+          unzip -q mundo-ai-toolbox-development.zip -d /tmp/mundo-source
+          cp -a /tmp/mundo-source/src .
+          for file in package.json tsconfig.json next.config.ts postcss.config.mjs eslint.config.mjs drizzle.config.json; do
+            if [ -f "/tmp/mundo-source/$file" ]; then
+              cp "/tmp/mundo-source/$file" "$file"
+            fi
+          done
+          git add src package.json tsconfig.json next.config.ts postcss.config.mjs eslint.config.mjs drizzle.config.json
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Restore complete Next.js source structure"
+          git push
